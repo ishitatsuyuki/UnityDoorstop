@@ -138,9 +138,10 @@ void capture_mono_path(void *handle) {
 bool_t initialized = FALSE;
 void *WINAPI get_proc_address_detour(void *module, char *name) {
     // If the lpProcName pointer contains an ordinal rather than a string,
-    // high-word value of the pointer is zero (see PR #66)
+    // IS_INTRESOURCE will be true (the entire upper portion of the pointer is
+    // zero). We must not dereference the pointer as a string in that case.
 #define REDIRECT_INIT(init_name, init_func, target, extra_init)                \
-    if (HIWORD(name) && lstrcmpA(name, init_name) == 0) {                      \
+    if (!IS_INTRESOURCE(name) && lstrcmpA(name, init_name) == 0) {             \
         if (!initialized) {                                                    \
             initialized = TRUE;                                                \
             LOG("Got %S at %p", init_name, module);                            \
